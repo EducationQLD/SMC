@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Family Interconnections Map</title>
+<style>
+  :root{
+    --bg:#f6f9fe; --panel:#ffffff; --ink:#0b1220; --muted:#5b6b80;
+    --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{display:grid;grid-template-columns:360px 1fr;gap:16px;min-height:100vh;padding:16px}
+  .panel{background:var(--panel);padding:16px 14px 18px;border-radius:14px;border:1px solid #e5edf8}
+  h1{margin:6px 0 8px;font-size:18px}
+  fieldset{border:1px solid #e5edf8;border-radius:10px;margin:10px 0;padding:8px}
+  legend{padding:0 6px;color:var(--muted);font-size:12px}
+  label{display:block;margin:8px 0 2px;color:var(--muted)}
+  input[type="text"]{
+    width:100%;padding:8px 10px;border-radius:10px;border:1px solid #d6e2f3;background:#fbfdff;color:var(--ink)
+  }
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .who{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button{
+    appearance:none;border:1px solid #cfe0fb;background:#eef5ff;color:#0b1220;
+    padding:8px 12px;border-radius:10px;cursor:pointer
+  }
+  button.primary{background:#e3edff;border-color:#bfd3ff}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  small.note{color:var(--muted)}
+  .status{min-height:20px;margin-top:8px;color:var(--muted)}
+  .stage{position:relative}
+  #mapWrap{
+    background:#f0f6ff; /* light backdrop */
+    border-radius:14px;
+    overflow:hidden;
+    min-height:300px
+  }
+  .legend{position:absolute;right:12px;top:12px;background:#ffffffd9;border:1px solid #e5edf8;border-radius:12px;padding:8px;font-size:12px;color:#334155;backdrop-filter: blur(3px)}
+  .legend .rowl{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .legend .sw{width:16px;height:3px;border-radius:2px;background:currentColor}
+  .credit{position:absolute;left:12px;bottom:10px;color:#5b6b80;font-size:11px;background:#ffffffc8;border:1px solid #e5edf8;border-radius:10px;padding:4px 6px}
+  a, a:visited{color:#2563eb}
+  .extra{margin-top:6px}
+  .dot.ex{width:10px;height:10px;border-radius:50%}
+  @media (max-width: 980px){ .wrap{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1>Interconnections: You → Parents → Grandparents</h1>
+    <small class="note">Enter what you know. Leave blank to skip.</small>
+
+    <form id="frm">
+      <fieldset>
+        <legend>Student</legend>
+        <div class="who"><span class="dot" style="background:#60a5fa"></span><strong>Me</strong></div>
+        <label>Label</label><input name="me_label" type="text" value="Me">
+        <div class="row">
+          <div><label>City</label><input name="me_city" type="text" placeholder="e.g., Brisbane"></div>
+          <div><label>Country</label><input name="me_country" type="text" list="countries" placeholder="Australia"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Parents</legend>
+        <div class="who"><span class="dot" style="background:#34d399"></span><strong>Parent A</strong></div>
+        <label>Label</label><input name="pA_label" type="text" value="Parent A">
+        <div class="row">
+          <div><label>City</label><input name="pA_city" type="text" placeholder="e.g., Auckland"></div>
+          <div><label>Country</label><input name="pA_country" type="text" list="countries" placeholder="New Zealand"></div>
+        </div>
+
+        <div class="who" style="margin-top:10px"><span class="dot" style="background:#f472b6"></span><strong>Parent B</strong></div>
+        <label>Label</label><input name="pB_label" type="text" value="Parent B">
+        <div class="row">
+          <div><label>City</label><input name="pB_city" type="text" placeholder="e.g., Suva"></div>
+          <div><label>Country</label><input name="pB_country" type="text" list="countries" placeholder="Fiji"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Grandparents</legend>
+        <div class="who"><span class="dot" style="background:#fbbf24"></span><strong>Grandparent 1</strong></div>
+        <label>Label</label><input name="g1_label" type="text" value="Grandparent 1">
+        <div class="row">
+          <div><label>City</label><input name="g1_city" type="text"></div>
+          <div><label>Country</label><input name="g1_country" type="text" list="countries"></div>
+        </div>
+
+        <div class="who"><span class="dot" style="background:#a78bfa"></span><strong>Grandparent 2</strong></div>
+        <label>Label</label><input name="g2_label" type="text" value="Grandparent 2">
+        <div class="row">
+          <div><label>City</label><input name="g2_city" type="text"></div>
+          <div><label>Country</label><input name="g2_country" type="text" list="countries"></div>
+        </div>
+
+        <div class="who"><span class="dot" style="background:#f87171"></span><strong>Grandparent 3</strong></div>
+        <label>Label</label><input name="g3_label" type="text" value="Grandparent 3">
+        <div class="row">
+          <div><label>City</label><input name="g3_city" type="text"></div>
+          <div><label>Country</label><input name="g3_country" type="text" list="countries"></div>
+        </div>
+
+        <div class="who"><span class="dot" style="background:#2dd4bf"></span><strong>Grandparent 4</strong></div>
+        <label>Label</label><input name="g4_label" type="text" value="Grandparent 4">
+        <div class="row">
+          <div><label>City</label><input name="g4_city" type="text"></div>
+          <div><label>Country</label><input name="g4_country" type="text" list="countries"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Additional caregivers / guardians (optional)</legend>
+        <div id="extras"></div>
+        <button type="button" id="addExtra">+ Add caregiver/guardian</button>
+        <small class="note">Use for step-parents, guardians, or complex families.</small>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="plot" class="primary">Plot Interconnections</button>
+        <button type="button" id="reset">Clear Map</button>
+        <button type="button" id="saveJpg">Save as JPG</button>
+      </div>
+      <div class="status" id="status"></div>
+    </form>
+
+    <datalist id="countries"></datalist>
+  </div>
+
+  <div class="panel stage">
+    <div id="mapWrap">
+      <!-- SVG map injects here -->
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="credit">Map: Natural Earth + D3 • Geocoding: Open-Meteo</div>
+  </div>
+</div>
+
+<!-- Extra caregiver template -->
+<template id="extraTpl">
+  <div class="extra" data-key="">
+    <hr style="border:0;border-top:1px solid #e5edf8;margin:8px 0">
+    <div class="who"><span class="dot ex" style="background:#aaa"></span><strong class="exTitle">Caregiver</strong></div>
+    <label>Label</label><input type="text" class="ex_label" value="Caregiver/Guardian">
+    <div class="row">
+      <div><label>City</label><input type="text" class="ex_city" placeholder="City"></div>
+      <div><label>Country</label><input type="text" class="ex_country" list="countries" placeholder="Country"></div>
+    </div>
+  </div>
+</template>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+<script>
+/* ------------------------ Config ------------------------ */
+// Base role colors
+const COLORS = {
+  me:"#60a5fa", pA:"#34d399", pB:"#f472b6",
+  g1:"#fbbf24", g2:"#a78bfa", g3:"#f87171", g4:"#2dd4bf"
+};
+// Colors for up to 6 extra caregivers
+const EXTRA_COLORS = ["#06b6d4","#10b981","#ef4444","#f59e0b","#8b5cf6","#22c55e"];
+
+/* ------------------------ Country list ------------------------ */
+(async function loadCountries(){
+  try{
+    const res = await fetch("https://restcountries.com/v3.1/all?fields=name");
+    const data = await res.json();
+    const dl = document.getElementById("countries");
+    data.map(x=>x.name?.common).filter(Boolean).sort().forEach(n=>{
+      const o = document.createElement("option"); o.value = n; dl.appendChild(o);
+    });
+  }catch(e){ /* ignore if blocked */ }
+})();
+
+/* ------------------------ Map bootstrap ------------------------ */
+const WIDTH = 1200, HEIGHT = 650;
+const svg = d3.select("#mapWrap").append("svg")
+  .attr("id","svgMap")
+  .attr("width","100%").attr("viewBox",`0 0 ${WIDTH} ${HEIGHT}`)
+  .attr("xmlns","http://www.w3.org/2000/svg")
+  .style("display","block");
+
+const gOcean = svg.append("rect")
+  .attr("x",0).attr("y",0).attr("width",WIDTH).attr("height",HEIGHT)
+  .attr("fill","#e0f2fe");  // light blue ocean
+
+const g = svg.append("g");
+const gCountries = g.append("g");
+const gLinks = g.append("g");
+const gNodes = g.append("g");
+
+const projection = d3.geoEqualEarth().fitExtent([[10,10],[WIDTH-10,HEIGHT-10]], {type:"Sphere"});
+const geoPath = d3.geoPath(projection);
+
+(async function drawBasemap(){
+  const world = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r=>r.json());
+  const countries = topojson.feature(world, world.objects.countries);
+  gCountries.selectAll("path")
+    .data(countries.features)
+    .join("path")
+    .attr("d", geoPath)
+    .attr("fill","#dbeafe")        // pale blue land
+    .attr("stroke","#93c5fd")      // soft blue borders
+    .attr("stroke-width",0.5);
+})();
+
+/* ------------------------ Legend ------------------------ */
+function renderLegend(roleMeta){
+  const el = document.getElementById("legend");
+  el.innerHTML = '<div><strong>Legend</strong></div>';
+  Object.values(roleMeta).forEach(r=>{
+    const row = document.createElement("div");
+    row.className="rowl"; row.style.color=r.color;
+    row.innerHTML = `<span class="dot ex" style="background:${r.color}"></span> ${r.label}`;
+    el.appendChild(row);
+  });
+  const hr = document.createElement("hr");
+  hr.style.cssText="border:0;border-top:1px solid #e5edf8;margin:6px 0";
+  el.appendChild(hr);
+  const conn = document.createElement("div"); conn.className="rowl";
+  conn.innerHTML = `<span class="sw" style="color:#60a5fa"></span> Lines show connections`;
+  el.appendChild(conn);
+}
+
+/* ------------------------ Extras handling ------------------------ */
+const extrasWrap = document.getElementById("extras");
+const extraTpl = document.getElementById("extraTpl");
+let extraCount = 0, MAX_EXTRAS = EXTRA_COLORS.length;
+
+document.getElementById("addExtra").addEventListener("click", ()=>{
+  if(extraCount >= MAX_EXTRAS) return;
+  extraCount++;
+  const key = `ex${extraCount}`;
+  const node = extraTpl.content.firstElementChild.cloneNode(true);
+  node.dataset.key = key;
+  node.querySelector(".exTitle").textContent = `Caregiver ${extraCount}`;
+  node.querySelector(".dot.ex").style.background = EXTRA_COLORS[extraCount-1];
+  extrasWrap.appendChild(node);
+});
+
+/* ------------------------ Form reading & roles ------------------------ */
+function readForm(){
+  const f = new FormData(document.getElementById("frm"));
+  const base = {
+    me: {label: f.get("me_label")?.trim() || "Me", city:f.get("me_city")?.trim(), country:f.get("me_country")?.trim(), color: COLORS.me},
+    pA: {label: f.get("pA_label")?.trim() || "Parent A", city:f.get("pA_city")?.trim(), country:f.get("pA_country")?.trim(), color: COLORS.pA},
+    pB: {label: f.get("pB_label")?.trim() || "Parent B", city:f.get("pB_city")?.trim(), country:f.get("pB_country")?.trim(), color: COLORS.pB},
+    g1: {label: f.get("g1_label")?.trim() || "Grandparent 1", city:f.get("g1_city")?.trim(), country:f.get("g1_country")?.trim(), color: COLORS.g1},
+    g2: {label: f.get("g2_label")?.trim() || "Grandparent 2", city:f.get("g2_city")?.trim(), country:f.get("g2_country")?.trim(), color: COLORS.g2},
+    g3: {label: f.get("g3_label")?.trim() || "Grandparent 3", city:f.get("g3_city")?.trim(), country:f.get("g3_country")?.trim(), color: COLORS.g3},
+    g4: {label: f.get("g4_label")?.trim() || "Grandparent 4", city:f.get("g4_city")?.trim(), country:f.get("g4_country")?.trim(), color: COLORS.g4},
+  };
+  const extras = [];
+  document.querySelectorAll("#extras .extra").forEach((blk, idx)=>{
+    const key = blk.dataset.key;
+    const label = blk.querySelector(".ex_label").value.trim() || `Caregiver ${idx+1}`;
+    const city  = blk.querySelector(".ex_city").value.trim();
+    const country = blk.querySelector(".ex_country").value.trim();
+    const color = EXTRA_COLORS[idx] || "#888";
+    extras.push([key, {label, city, country, color}]);
+  });
+  return { base, extras: Object.fromEntries(extras) };
+}
+
+function buildRoles(){
+  const {base, extras} = readForm();
+  const meta = {...base, ...extras};
+  const order = ["me","pA","pB","g1","g2","g3","g4"].filter(k=>meta[k]).concat(Object.keys(extras));
+  return {meta, order};
+}
+
+/* ------------------------ Geocoding ------------------------ */
+async function geocodePlace(city, country){
+  const q = [city, country].filter(Boolean).join(", ").trim();
+  if(!q) return null;
+  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
+  url.searchParams.set("name", q);
+  url.searchParams.set("count","1");
+  url.searchParams.set("language","en");
+  url.searchParams.set("format","json");
+  try{
+    const res = await fetch(url.toString());
+    if(!res.ok) return null;
+    const data = await res.json();
+    if(!data.results || !data.results.length) return null;
+    const hit = data.results[0];
+    return { lat: hit.latitude, lon: hit.longitude, label: hit.name + (hit.country ? ", " + hit.country : "") };
+  }catch(e){ return null; }
+}
+
+/* ------------------------ Plotting ------------------------ */
+const gLinks = d3.select(gLinks?.node ? gLinks.node() : g.append("g"));
+const gNodes = d3.select(gNodes?.node ? gNodes.node() : g.append("g"));
+
+function status(msg, kind="info"){
+  const el = document.getElementById("status");
+  const color = kind==="ok" ? "var(--ok)" : kind==="warn" ? "var(--warn)" : kind==="err" ? "var(--err)" : "var(--muted)";
+  el.style.color = color; el.textContent = msg || "";
+}
+function clearPlot(){ gLinks.selectAll("*").remove(); gNodes.selectAll("*").remove(); }
+
+async function plot(){
+  status("Geocoding…");
+  clearPlot();
+  const {meta, order} = buildRoles();
+
+  const results = {};
+  for(const role of order){
+    const rec = meta[role];
+    if(!(rec.city || rec.country)){ results[role]=null; continue; }
+    results[role] = await geocodePlace(rec.city, rec.country);
+  }
+
+  const points = order.map(role=>{
+    const hit = results[role];
+    if(!hit) return null;
+    const xy = projection([hit.lon, hit.lat]);
+    if(!xy) return null;
+    return {role, x:xy[0], y:xy[1], label:`${meta[role].label}: ${hit.label}`, color: meta[role].color};
+  }).filter(Boolean);
+
+  if(points.length===0){ status("No valid locations. Enter at least one city or country.", "warn"); return; }
+
+  const P = Object.fromEntries(points.map(p=>[p.role,p]));
+  const links = [];
+  if(P.me){ order.forEach(r=>{ if(r!=="me" && P[r]) links.push([P.me, P[r]]); }); }
+  [["pA","g1"],["pA","g2"],["pB","g3"],["pB","g4"]].forEach(([a,b])=>{ if(P[a] && P[b]) links.push([P[a], P[b]]); });
+
+  gLinks.selectAll("path.link")
+    .data(links)
+    .join("path")
+    .attr("class","link")
+    .attr("d", d=>{
+      const [a,b]=d, mx=(a.x+b.x)/2, my=(a.y+b.y)/2, dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1;
+      const nx=-dy/L, ny=dx/L, c=Math.min(60,L*0.15), cx=mx+nx*c, cy=my+ny*c;
+      return `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`;
+    })
+    .attr("fill","none")
+    .attr("stroke","#60a5fa")
+    .attr("stroke-opacity",0.75)
+    .attr("stroke-width",2);
+
+  gNodes.selectAll("circle.node")
+    .data(points)
+    .join("circle")
+    .attr("class","node")
+    .attr("cx", d=>d.x).attr("cy", d=>d.y).attr("r",5)
+    .attr("fill", d=>d.color).attr("stroke","#ffffff").attr("stroke-width",1.5);
+
+  gNodes.selectAll("text.lbl")
+    .data(points)
+    .join("text")
+    .attr("class","lbl")
+    .attr("x", d=>d.x + 8)
+    .attr("y", d=>d.y - 8)
+    .attr("fill","#0b1220")
+    .attr("font-size",12)
+    .attr("paint-order","stroke")
+    .attr("stroke","#ffffff")
+    .attr("stroke-width",3)
+    .text(d=>d.label);
+
+  renderLegend(meta);
+  status(`Plotted ${points.length} location${points.length>1?"s":""}.`, "ok");
+}
+
+/* ------------------------ Export to JPG ------------------------ */
+async function saveAsJpg(){
+  const svgEl = document.getElementById("svgMap");
+  if(!svgEl){ status("Nothing to save. Plot first.", "warn"); return; }
+  const clone = svgEl.cloneNode(true);
+  const bgRect = clone.querySelector("rect");
+  if(bgRect) bgRect.setAttribute("fill","#ffffff");
+  const xml = new XMLSerializer().serializeToString(clone);
+  const svg64 = btoa(unescape(encodeURIComponent(xml)));
+  const img = new Image();
+  img.onload = function(){
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = WIDTH*scale; canvas.height = HEIGHT*scale;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img, 0,0, canvas.width, canvas.height);
+    canvas.toBlob(blob=>{
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "interconnections.jpg";
+      document.body.appendChild(a); a.click();
+      URL.revokeObjectURL(a.href); a.remove();
+    }, "image/jpeg", 0.92);
+  };
+  img.onerror = () => status("Export failed. Try plotting again.", "err");
+  img.src = "data:image/svg+xml;base64," + svg64;
+}
+
+/* ------------------------ Wire up ------------------------ */
+document.getElementById("plot").addEventListener("click", plot);
+document.getElementById("reset").addEventListener("click", ()=>{ gLinks.selectAll("*").remove(); gNodes.selectAll("*").remove(); status("Cleared."); });
+document.getElementById("saveJpg").addEventListener("click", saveAsJpg);
+
+/* The SVG uses viewBox, so it scales inside Canvas/iframe automatically. */
+</script>
+</body>
+</html>
